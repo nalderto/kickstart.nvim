@@ -488,6 +488,68 @@ do
 
   -- ... and there is more!
   --  Check out: https://github.com/nvim-mini/mini.nvim
+
+  -- File sidebar
+  vim.pack.add({
+    { src = 'https://github.com/nvim-tree/nvim-web-devicons' },
+    { src = 'https://github.com/nvim-tree/nvim-tree.lua' },
+  })
+
+  -- disable netrw at the very start of your init.lua
+  vim.g.loaded_netrw = 1
+  vim.g.loaded_netrwPlugin = 1
+
+  -- optionally enable 24-bit colour
+  vim.opt.termguicolors = true
+
+  -- empty setup using defaults
+  require("nvim-tree").setup()
+
+  -- OR setup with a config
+
+  ---@type nvim_tree.config
+  local config = {
+    sort = {
+      sorter = "case_sensitive",
+    },
+    view = {
+      width = 30,
+    },
+    renderer = {
+      group_empty = true,
+    },
+    filters = {
+      dotfiles = true,
+    },
+  }
+
+  vim.api.nvim_create_autocmd('FileType', {
+    pattern = 'NvimTree',
+    callback = function()
+      vim.b.ministatusline_disable = true
+    end,
+  })
+
+  -- Close tree when closing a file
+  vim.api.nvim_create_autocmd('QuitPre', {
+    callback = function()
+      local tree_wins = {}
+
+      for _, win in ipairs(vim.api.nvim_list_wins()) do
+        local buf = vim.api.nvim_win_get_buf(win)
+
+        if vim.bo[buf].filetype == 'NvimTree' then
+          table.insert(tree_wins, win)
+        end
+      end
+
+      for _, win in ipairs(tree_wins) do
+        vim.api.nvim_win_close(win, true)
+      end
+    end,
+  })
+
+  require("nvim-tree").setup(config)
 end
 
 -- ============================================================
